@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel AutoPrime - PDV</title>
+  <meta name="description" content="Painel administrador e PDV da loja AutoPrime Wheels.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <a class="brand" href="admin.html" aria-label="Painel AutoPrime">
+        <span class="brand-mark">AP</span>
+        <span>
+          <strong>AutoPrime</strong>
+          <small>Painel PDV</small>
+        </span>
+      </a>
+
+      <nav class="side-nav" aria-label="Menu do painel">
+        <button class="nav-item active" type="button" data-view="dashboard">Dashboard</button>
+        <button class="nav-item" type="button" data-view="pdv">PDV</button>
+        <button class="nav-item" type="button" data-view="products">Produtos</button>
+        <button class="nav-item" type="button" data-view="sellers">Vendedores</button>
+        <button class="nav-item" type="button" data-view="orders">Pedidos</button>
+      </nav>
+
+      <a class="store-link" href="index.html">Abrir loja online</a>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-top">
+        <div>
+          <p class="eyebrow">Gestao unificada</p>
+          <h1>Painel administrador</h1>
+        </div>
+        <div class="top-actions">
+          <button class="button ghost" id="backupButton" type="button">Exportar dados</button>
+          <button class="button danger" id="resetDemoButton" type="button">Reiniciar demo</button>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboardView">
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <span>Faturamento</span>
+            <strong id="metricRevenue">R$ 0,00</strong>
+            <small>Vendas no PDV</small>
+          </article>
+          <article class="metric-card">
+            <span>Lucro estimado</span>
+            <strong id="metricProfit">R$ 0,00</strong>
+            <small>Preco menos custo</small>
+          </article>
+          <article class="metric-card">
+            <span>Produtos ativos</span>
+            <strong id="metricProducts">0</strong>
+            <small>Com estoque cadastrado</small>
+          </article>
+          <article class="metric-card">
+            <span>Pedidos online</span>
+            <strong id="metricOnlineOrders">0</strong>
+            <small>Recebidos pela vitrine</small>
+          </article>
+        </div>
+
+        <div class="split-grid">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Estoque critico</h2>
+              <span>5 unidades ou menos</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th>Qtd.</th>
+                  </tr>
+                </thead>
+                <tbody id="lowStockTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Ultimas vendas</h2>
+              <span>PDV</span>
+            </div>
+            <div class="activity-list" id="recentSalesList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="pdvView">
+        <div class="pdv-grid">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Venda rapida</h2>
+              <span>Produtos da loja</span>
+            </div>
+
+            <div class="form-row">
+              <label>
+                Buscar produto
+                <input id="pdvSearch" type="search" placeholder="Nome, categoria ou descricao">
+              </label>
+              <label>
+                Vendedor
+                <select id="saleSeller"></select>
+              </label>
+            </div>
+
+            <div class="pdv-products" id="pdvProducts"></div>
+          </section>
+
+          <aside class="panel sale-panel">
+            <div class="panel-heading">
+              <h2>Carrinho PDV</h2>
+              <span id="saleItemsCount">0 itens</span>
+            </div>
+
+            <div class="sale-cart" id="saleCart"></div>
+
+            <div class="sale-summary">
+              <label>
+                Cliente
+                <input id="saleCustomer" type="text" placeholder="Nome do cliente">
+              </label>
+              <label>
+                Pagamento
+                <select id="salePayment">
+                  <option>Pix</option>
+                  <option>Cartao de debito</option>
+                  <option>Cartao de credito</option>
+                  <option>Dinheiro</option>
+                  <option>Misto</option>
+                </select>
+              </label>
+              <div class="total-line">
+                <span>Total</span>
+                <strong id="saleTotal">R$ 0,00</strong>
+              </div>
+              <button class="button primary full" id="finishSaleButton" type="button">Finalizar venda</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="productsView">
+        <div class="management-grid">
+          <form class="panel form-panel" id="productForm">
+            <div class="panel-heading">
+              <h2 id="productFormTitle">Cadastrar produto</h2>
+              <button class="button ghost small" id="clearProductForm" type="button">Limpar</button>
+            </div>
+
+            <input id="productId" type="hidden">
+            <label>
+              Nome
+              <input id="productName" type="text" required placeholder="Ex: Pneu 205/55 R16">
+            </label>
+            <div class="form-row">
+              <label>
+                Categoria
+                <select id="productCategory" required>
+                  <option>Rodas</option>
+                  <option>Pneus</option>
+                  <option>Limpeza</option>
+                  <option>Acessorios</option>
+                </select>
+              </label>
+              <label>
+                Estoque
+                <input id="productQuantity" type="number" min="0" step="1" required>
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                Preco venda
+                <input id="productPrice" type="number" min="0" step="0.01" required>
+              </label>
+              <label>
+                Custo
+                <input id="productCost" type="number" min="0" step="0.01" required>
+              </label>
+            </div>
+            <label>
+              Unidade/embalagem
+              <input id="productStock" type="text" placeholder="Unidade, jogo com 4, 500 ml">
+            </label>
+            <label>
+              URL da imagem
+              <input id="productImage" type="url" placeholder="https://...">
+            </label>
+            <label>
+              Descricao
+              <textarea id="productDescription" rows="4" placeholder="Descricao curta para a vitrine"></textarea>
+            </label>
+            <button class="button primary full" type="submit">Salvar produto</button>
+          </form>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Produtos cadastrados</h2>
+              <span id="productsCount">0 itens</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th>Preco</th>
+                    <th>Qtd.</th>
+                    <th>Acoes</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="sellersView">
+        <div class="management-grid compact">
+          <form class="panel form-panel" id="sellerForm">
+            <div class="panel-heading">
+              <h2>Novo vendedor</h2>
+            </div>
+            <label>
+              Nome
+              <input id="sellerName" type="text" required placeholder="Nome do vendedor">
+            </label>
+            <label>
+              Meta mensal
+              <input id="sellerGoal" type="number" min="0" step="0.01" value="5000">
+            </label>
+            <button class="button primary full" type="submit">Cadastrar vendedor</button>
+          </form>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Equipe de vendas</h2>
+              <span id="sellersCount">0 vendedores</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vendedor</th>
+                    <th>Meta</th>
+                    <th>Vendas</th>
+                    <th>Acoes</th>
+                  </tr>
+                </thead>
+                <tbody id="sellersTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="ordersView">
+        <div class="split-grid">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Historico PDV</h2>
+              <span id="salesCount">0 vendas</span>
+            </div>
+            <div class="activity-list tall" id="salesHistory"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Pedidos online</h2>
+              <span id="onlineOrdersCount">0 pedidos</span>
+            </div>
+            <div class="activity-list tall" id="onlineOrdersList"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="admin.js"></script>
+</body>
+</html>
